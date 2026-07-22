@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import categoryRoutes from "./routes/category.routes.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import expenseRoutes from "./routes/expense.routes.js";
@@ -6,6 +7,7 @@ import summaryRoutes from "./routes/summary.routes.js";
 
 const app = express();
 
+app.use(cors());
 app.use(express.json());
 
 app.get("/", (req, res) => {
@@ -22,3 +24,4 @@ app.use("/summary", summaryRoutes);
 app.use(errorHandler);
 
 export default app;
+
