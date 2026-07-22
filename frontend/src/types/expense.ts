@@ -4,6 +4,7 @@ export interface Expense {
   amount: string;
   expense_date: string;
   category: string;
+  category_id: number;
 }
 
 export interface ExpenseInput {

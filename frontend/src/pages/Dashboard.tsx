@@ -6,40 +6,57 @@ import ExpenseForm from "../components/ExpenseForm";
 import ExpenseTable from "../components/ExpenseTable";
 
 import { getCategories } from "../services/category.service";
-import { getExpenses } from "../services/expense.service";
+import { deleteExpense, getExpenses } from "../services/expense.service";
+import { getSummary } from "../services/summary.service";
 
 import type { Category } from "../types/category";
 import type { Expense } from "../types/expense";
+import type { Summary } from "../types/summary";
+import ExpensePieChart from "../components/ExpensePieChart";
+import MonthlyBarChart from "../components/ExpenseBarChart";
+import CategoryForm from "../components/CategoryForm";
 
 function Dashboard() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
 
-  const loadCategories = async () => {
-    try {
-      const data = await getCategories();
-      setCategories(data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
+  const [summary, setSummary] = useState<Summary>({
+    totalExpenses: 0,
+    expenseCount: 0,
+    categorySummary: [],
+  });
 
-  const loadExpenses = async () => {
+  const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null);
+
+  const loadDashboard = async () => {
     try {
-      const data = await getExpenses();
-      setExpenses(data);
+      const [categoriesData, expensesData, summaryData] = await Promise.all([
+        getCategories(),
+        getExpenses(),
+        getSummary(),
+      ]);
+
+      setCategories(categoriesData);
+      setExpenses(expensesData);
+      setSummary(summaryData);
     } catch (error) {
       console.error(error);
     }
   };
 
   useEffect(() => {
-    loadCategories();
-    loadExpenses();
+    loadDashboard();
   }, []);
 
-  const handleExpenseAdded = async () => {
-    await loadExpenses();
+  const handleDeleteExpense = async (id: number) => {
+    if (!window.confirm("Delete this expense?")) return;
+
+    try {
+      await deleteExpense(id);
+      await loadDashboard();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -47,14 +64,26 @@ function Dashboard() {
       <Navbar />
 
       <main className="mx-auto max-w-7xl space-y-6 p-6">
-        <SummaryCards />
-
+        <SummaryCards summary={summary} categoryCount={categories.length} />
+        <CategoryForm categories={categories} refresh={loadDashboard} />
         <ExpenseForm
           categories={categories}
-          onExpenseAdded={handleExpenseAdded}
+          selectedExpense={selectedExpense}
+          clearSelectedExpense={() => setSelectedExpense(null)}
+          onExpenseSaved={loadDashboard}
         />
 
-        <ExpenseTable expenses={expenses} />
+        <ExpenseTable
+          expenses={expenses}
+          onEdit={setSelectedExpense}
+          onDelete={handleDeleteExpense}
+        />
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ExpensePieChart data={summary.categorySummary} />
+
+          <MonthlyBarChart data={summary.categorySummary} />
+        </div>
       </main>
     </div>
   );

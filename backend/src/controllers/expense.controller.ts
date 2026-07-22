@@ -32,7 +32,10 @@ export const updateExistingExpense = asyncHandler(async (req, res) => {
 export const deleteExistingExpense = asyncHandler(async (req, res) => {
   const id = Number(req.params.id);
 
-  await removeExpense(id);
+  const expense = await removeExpense(id);
 
-  res.status(204).send();
+  res.json({
+    success: true,
+    deleted: expense,
+  });
 });
