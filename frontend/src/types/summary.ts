@@ -4,7 +4,12 @@ export interface CategorySummary {
 }
 
 export interface Summary {
+  totalIncome: number;
   totalExpenses: number;
+  balance: number;
+
+  incomeCount: number;
   expenseCount: number;
+
   categorySummary: CategorySummary[];
 }

@@ -7,34 +7,31 @@ import {
 } from "../repositories/category.repository.js";
 import { AppError } from "../utils/appError.js";
 
-export const fetchCategories = async () => {
-  return getCategories();
+export const fetchCategories = (type?: "income" | "expense") => {
+  return getCategories(type);
 };
 
-export const addCategory = async (name: string) => {
-  const existingCategory = await getCategoryByName(name);
+export const addCategory = async (name: string, type: "income" | "expense") => {
+  const existing = await getCategoryByName(name, type);
 
-  if (existingCategory) {
-    throw new AppError("Category already exists", 409);
+  if (existing) {
+    throw new Error(`${type} category already exists.`);
   }
 
-  return await createCategory(name);
+  return createCategory(name, type);
 };
 
-export const editCategory = async (id: number, name: string) => {
-  const existingCategory = await getCategoryByName(name);
+export const editCategory = async (
+  id: number,
+  name: string,
+  type: "income" | "expense",
+) => {
+  const existing = await getCategoryByName(name, type);
 
-  if (existingCategory && existingCategory.id !== id) {
-    throw new AppError("Category already exists", 409);
+  if (existing && existing.id !== id) {
+    throw new Error(`${type} category already exists.`);
   }
-
-  const updatedCategory = await updateCategory(id, name);
-
-  if (!updatedCategory) {
-    throw new AppError("Category not found", 404);
-  }
-
-  return updatedCategory;
+  return updateCategory(id, name, type);
 };
 
 export const removeCategory = async (id: number) => {

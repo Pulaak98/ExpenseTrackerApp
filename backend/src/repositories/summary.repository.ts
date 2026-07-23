@@ -1,40 +1,59 @@
 import { db } from "../config/db.js";
-import { sql } from "kysely";
 
-export const getMonthlySummary = async (year: number, month: number) => {
-  const startDate = new Date(year, month - 1, 1);
+export const getMonthlySummary = async () => {
+  const start = new Date();
+  start.setDate(1);
+  start.setHours(0, 0, 0, 0);
 
-  const endDate = new Date(year, month, 1);
+  const end = new Date(start);
+  end.setMonth(end.getMonth() + 1);
 
-  const totals = await db
+  const expenseSummary = await db
     .selectFrom("expenses")
-    .select([
-      sql<number>`COALESCE(SUM(amount),0)`.as("totalExpenses"),
-      sql<number>`COUNT(*)`.as("expenseCount"),
+    .select((eb) => [
+      eb.fn.sum("amount").as("totalExpenses"),
+      eb.fn.count("id").as("expenseCount"),
     ])
-    .where("expense_date", ">=", startDate)
-    .where("expense_date", "<", endDate)
+    .where("expense_date", ">=", start.toISOString().split("T")[0])
+    .where("expense_date", "<", end.toISOString().split("T")[0])
+    .executeTakeFirst();
+
+  const incomeSummary = await db
+    .selectFrom("incomes")
+    .select((eb) => [
+      eb.fn.sum("amount").as("totalIncome"),
+      eb.fn.count("id").as("incomeCount"),
+    ])
+    .where("income_date", ">=", start.toISOString().split("T")[0])
+    .where("income_date", "<", end.toISOString().split("T")[0])
     .executeTakeFirst();
 
   const categorySummary = await db
     .selectFrom("expenses")
-    .innerJoin("categories", "categories.id", "expenses.category_id")
-    .select([
+    .innerJoin(
+      "categories",
+      "expenses.category_id",
+      "categories.id"
+    )
+    .select((eb) => [
       "categories.name as category",
-      sql<number>`SUM(expenses.amount)`.as("total"),
+      eb.fn.sum("expenses.amount").as("total"),
     ])
-    .where("expense_date", ">=", startDate)
-    .where("expense_date", "<", endDate)
     .groupBy("categories.name")
-    .orderBy("total", "desc")
     .execute();
 
+  const totalIncome = Number(incomeSummary?.totalIncome ?? 0);
+  const totalExpenses = Number(expenseSummary?.totalExpenses ?? 0);
+
   return {
-    totalExpenses: Number(totals?.totalExpenses ?? 0),
-    expenseCount: Number(totals?.expenseCount ?? 0),
-    categorySummary: categorySummary.map((item) => ({
-      category: item.category,
-      total: Number(item.total),
+    totalIncome,
+    totalExpenses,
+    balance: totalIncome - totalExpenses,
+    incomeCount: Number(incomeSummary?.incomeCount ?? 0),
+    expenseCount: Number(expenseSummary?.expenseCount ?? 0),
+    categorySummary: categorySummary.map((c) => ({
+      category: c.category,
+      total: Number(c.total),
     })),
   };
 };

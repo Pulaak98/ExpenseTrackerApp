@@ -1,44 +1,47 @@
 import type { Summary } from "../types/summary";
 
-interface SummaryCardsProps {
+interface Props {
   summary: Summary;
   categoryCount: number;
 }
 
-function SummaryCards({
-  summary,
-  categoryCount,
-}: SummaryCardsProps) {
+function SummaryCards({ summary, categoryCount }: Props) {
   return (
-    <div className="grid gap-6 md:grid-cols-3">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-sm font-medium text-slate-500">
-          Total Expenses
-        </h2>
+    <div className="grid gap-6 md:grid-cols-5">
+      <div className="rounded-xl bg-white p-5 shadow">
+        <p className="text-sm text-slate-500">Income</p>
 
-        <p className="mt-3 text-4xl font-bold text-emerald-600">
+        <h2 className="mt-2 text-3xl font-bold text-green-600">
+          ৳{summary.totalIncome.toLocaleString()}
+        </h2>
+      </div>
+
+      <div className="rounded-xl bg-white p-5 shadow">
+        <p className="text-sm text-slate-500">Expenses</p>
+
+        <h2 className="mt-2 text-3xl font-bold text-red-600">
           ৳{summary.totalExpenses.toLocaleString()}
-        </p>
+        </h2>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-sm font-medium text-slate-500">
-          Expense Count
-        </h2>
+      <div className="rounded-xl bg-white p-5 shadow">
+        <p className="text-sm text-slate-500">Balance</p>
 
-        <p className="mt-3 text-4xl font-bold text-slate-800">
-          {summary.expenseCount}
-        </p>
+        <h2 className="mt-2 text-3xl font-bold text-blue-600">
+          ৳{summary.balance.toLocaleString()}
+        </h2>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-sm font-medium text-slate-500">
-          Categories
-        </h2>
+      <div className="rounded-xl bg-white p-5 shadow">
+        <p className="text-sm text-slate-500">Income Entries</p>
 
-        <p className="mt-3 text-4xl font-bold text-slate-800">
-          {categoryCount}
-        </p>
+        <h2 className="mt-2 text-3xl font-bold">{summary.incomeCount}</h2>
+      </div>
+
+      <div className="rounded-xl bg-white p-5 shadow">
+        <p className="text-sm text-slate-500">Categories</p>
+
+        <h2 className="mt-2 text-3xl font-bold">{categoryCount}</h2>
       </div>
     </div>
   );
